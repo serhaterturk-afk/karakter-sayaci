@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karakter Sayacı</title>
+<style>
+@font-face{font-family:"Atkinson";font-weight:400;font-style:normal;font-display:swap;
+  src:url(fonts/atkinson-hyperlegible-latin-ext-400-normal.woff2) format("woff2");
+  unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:"Atkinson";font-weight:400;font-style:normal;font-display:swap;
+  src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"Atkinson";font-weight:700;font-style:normal;font-display:swap;
+  src:url(fonts/atkinson-hyperlegible-latin-ext-700-normal.woff2) format("woff2");
+  unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:"Atkinson";font-weight:700;font-style:normal;font-display:swap;
+  src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+
+:root{
+  --bg:#F4F1EA; --card:#FBF9F4; --text:#2E2D2A; --muted:#7A766D; --line:#DDD8CC;
+  --btn:#E9E4D8; --btn-text:#2E2D2A; --accent:#3F6B5E;
+  --over-bg:#F2BDB2; --over-text:#8C1F10; --over-num:#B3321F;
+}
+html[data-theme="dark"]{
+  --bg:#1D1E1F; --card:#262728; --text:#DAD7CF; --muted:#8E8B83; --line:#38393A;
+  --btn:#333435; --btn-text:#DAD7CF; --accent:#7FB5A4;
+  --over-bg:#6B2D26; --over-text:#FFC9BF; --over-num:#F08A78;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Atkinson",system-ui,sans-serif;font-size:18px}
+body{min-height:100vh;padding:20px 18px 28px;display:flex;flex-direction:column;gap:16px;max-width:640px;margin:0 auto}
+
+.title{font-size:15px;color:var(--muted);letter-spacing:.02em}
+
+.counter{display:flex;align-items:baseline;gap:8px}
+.counter .n{font-size:56px;font-weight:700;line-height:1;transition:color .15s}
+.counter .of{font-size:22px;color:var(--muted)}
+.counter.over .n{color:var(--over-num)}
+.msg{font-size:18px;color:var(--muted);min-height:26px;margin-top:-6px}
+.msg.over{color:var(--over-num);font-weight:700}
+.msg.full{color:var(--accent);font-weight:700}
+
+.editor{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:42vh}
+.editor .m,.editor textarea{
+  font:inherit;font-size:20px;line-height:1.5;letter-spacing:0;
+  padding:16px;margin:0;border:0;
+  white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;
+  text-align:left;
+}
+.editor .m{color:var(--text);min-height:42vh;pointer-events:none}
+.editor .m mark{background:var(--over-bg);color:var(--over-text);border-radius:0}
+.editor textarea{
+  position:absolute;inset:0;width:100%;height:100%;resize:none;overflow:hidden;
+  background:transparent;color:transparent;caret-color:var(--text);outline:none;
+  -webkit-text-fill-color:transparent;
+}
+.editor textarea::placeholder{color:var(--muted);-webkit-text-fill-color:var(--muted);opacity:.8}
+.editor textarea::selection{background:rgba(63,107,94,.28)}
+
+.row{display:flex;gap:10px}
+button{
+  flex:1;font:inherit;font-size:17px;font-weight:700;padding:14px 6px;border:0;border-radius:12px;
+  background:var(--btn);color:var(--btn-text)
+}
+button:active{filter:brightness(.93)}
+button:disabled{opacity:.4}
+button.main{background:var(--accent);color:#fff}
+html[data-theme="dark"] button.main{color:#10201B}
+
+.limit{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:16px;margin-top:4px}
+.limit input{
+  width:84px;font:inherit;font-size:20px;font-weight:700;text-align:center;padding:8px;
+  background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;outline:none
+}
+.limit .reset{flex:none;padding:8px 12px;font-size:14px;font-weight:400;background:transparent;color:var(--muted);text-decoration:underline}
+.limit .reset[hidden]{display:none}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+  background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:16px;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{opacity:.95;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+  <div class="title">Karakter Sayacı</div>
+
+  <div>
+    <div class="counter" id="counter"><span class="n" id="n">0</span><span class="of" id="of">/ 100</span></div>
+    <div class="msg" id="msg">Metni yapıştırın veya yazın</div>
+  </div>
+
+  <div class="editor">
+    <div class="m" id="m" aria-hidden="true"></div>
+    <textarea id="t" placeholder="Açıklamayı buraya yapıştırın" spellcheck="false" autocomplete="off" autocapitalize="none"></textarea>
+  </div>
+
+  <div class="row">
+    <button class="main" id="paste">Yapıştır</button>
+    <button id="trim">Fazlayı sil</button>
+  </div>
+  <div class="row">
+    <button id="copy">Kopyala</button>
+    <button id="clear">Temizle</button>
+  </div>
+
+  <div class="limit">
+    <span>Karakter sınırı</span>
+    <input id="limit" type="number" inputmode="numeric" min="1" max="9999" value="100">
+    <button class="reset" id="reset" hidden>100'e dön</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var DEFAULT = 100, KEY = "karakterLimit";
+  var $ = function (id) { return document.getElementById(id); };
+  var ta = $("t"), mirror = $("m"), nEl = $("n"), ofEl = $("of"), msg = $("msg"),
+      counter = $("counter"), limitIn = $("limit"), resetBtn = $("reset"), trimBtn = $("trim"),
+      toastEl = $("toast");
+
+  /* ---------- tema ---------- */
+  window.setDark = function (d) { document.documentElement.setAttribute("data-theme", d ? "dark" : "light"); };
+  var q = location.search.match(/dark=(\d)/);
+  if (q) setDark(q[1] === "1");
+  else setDark(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+
+  /* ---------- sınır (kalıcı) ---------- */
+  try { var saved = parseInt(localStorage.getItem(KEY), 10); if (saved > 0) limitIn.value = saved; } catch (e) {}
+
+  function getLimit() { var v = parseInt(limitIn.value, 10); return v > 0 ? v : DEFAULT; }
+
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  /* ---------- ana hesap ---------- */
+  function render() {
+    var chars = Array.from(ta.value);      // emoji gibi çift kodlu karakterler tek sayılır
+    var L = getLimit(), n = chars.length, over = Math.max(0, n - L);
+    var okPart = chars.slice(0, L).join(""), extra = chars.slice(L).join("");
+    mirror.innerHTML = esc(okPart) + (extra ? "<mark>" + esc(extra) + "</mark>" : "") + "​";
+
+    nEl.textContent = n;
+    ofEl.textContent = "/ " + L;
+    counter.className = "counter" + (over ? " over" : "");
+    msg.className = "msg";
+    if (n === 0) { msg.textContent = "Metni yapıştırın veya yazın"; }
+    else if (over) { msg.textContent = over + " karakter fazla — renkli kısmı silin"; msg.className = "msg over"; }
+    else if (n === L) { msg.textContent = "Tam sınırda"; msg.className = "msg full"; }
+    else { msg.textContent = (L - n) + " karakter kalan"; }
+    trimBtn.disabled = !over;
+    resetBtn.hidden = (L === DEFAULT && (parseInt(limitIn.value, 10) || DEFAULT) === DEFAULT);
+  }
+
+  function toast(t) {
+    toastEl.textContent = t; toastEl.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(function () { toastEl.classList.remove("show"); }, 1400);
+  }
+
+  /* ---------- olaylar ---------- */
+  ta.addEventListener("input", render);
+
+  limitIn.addEventListener("input", function () {
+    var v = parseInt(limitIn.value, 10);
+    if (v > 0) { try { localStorage.setItem(KEY, String(v)); } catch (e) {} }
+    render();
+  });
+  limitIn.addEventListener("blur", function () {
+    if (!(parseInt(limitIn.value, 10) > 0)) limitIn.value = DEFAULT;
+    render();
+  });
+  resetBtn.addEventListener("click", function () {
+    limitIn.value = DEFAULT;
+    try { localStorage.setItem(KEY, String(DEFAULT)); } catch (e) {}
+    render();
+  });
+
+  function setText(t) { ta.value = t; render(); }
+
+  $("paste").addEventListener("click", function () {
+    var done = function (t) { if (t) setText(t); else toast("Panoda metin yok"); };
+    if (window.Android && Android.paste) { done(Android.paste()); }
+    else if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(done, function () { toast("Yapıştırılamadı"); });
+    } else { ta.focus(); toast("Uzun basıp Yapıştır deyin"); }
+  });
+
+  trimBtn.addEventListener("click", function () {
+    var L = getLimit(), chars = Array.from(ta.value);
+    if (chars.length > L) { setText(chars.slice(0, L).join("")); toast("Fazlası silindi"); }
+  });
+
+  $("copy").addEventListener("click", function () {
+    var t = ta.value;
+    if (!t) { toast("Kopyalanacak metin yok"); return; }
+    if (window.Android && Android.copy) { Android.copy(t); toast("Kopyalandı"); return; }
+    ta.select(); try { document.execCommand("copy"); toast("Kopyalandı"); } catch (e) { toast("Kopyalanamadı"); }
+    ta.setSelectionRange(t.length, t.length);
+  });
+
+  $("clear").addEventListener("click", function () { setText(""); ta.focus(); });
+
+  render();
+})();
+</script>
+</body>
+</html>
